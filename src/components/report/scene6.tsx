@@ -1,0 +1,51 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { useInView } from 'react-intersection-observer';
+
+const AnimatedCounter = ({ target }: { target: number }) => {
+  const [count, setCount] = useState(0);
+
+  useEffect(() => {
+    let start = 0;
+    const end = target;
+    if (start === end) return;
+
+    const duration = 2000;
+    const incrementTime = (duration / end);
+    
+    const timer = setInterval(() => {
+      start += 1;
+      setCount(start);
+      if (start === end) clearInterval(timer);
+    }, incrementTime);
+
+    return () => clearInterval(timer);
+  }, [target]);
+
+  return <p className="text-6xl font-bold mt-2">{count.toLocaleString()}</p>;
+};
+
+
+export function Scene6() {
+  const { ref, inView } = useInView({ threshold: 0.6, triggerOnce: true });
+
+  return (
+    <div ref={ref} className="text-center max-w-4xl mx-auto">
+      <h2 className="text-3xl md:text-4xl font-bold text-slate-800">Quantifying Microplastics</h2>
+      <p className="text-lg md:text-xl text-slate-600 mt-2 mb-12">
+        The system provides a total count and concentration value for the water sample.
+      </p>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
+        <div className="bg-slate-50 p-6 rounded-xl shadow-md flex flex-col justify-center items-center card-shadow">
+          <h3 className="text-lg font-semibold text-slate-500">Total Particle Count</h3>
+          <div className="text-blue-600">{inView && <AnimatedCounter target={1742} />}</div>
+        </div>
+        <div className="bg-slate-50 p-6 rounded-xl shadow-md flex flex-col justify-center items-center card-shadow">
+          <h3 className="text-lg font-semibold text-slate-500">Concentration Value</h3>
+          <div className="text-green-600">{inView && <AnimatedCounter target={42} />}</div>
+          <p className="text-sm text-slate-500 mt-2">Particles/mL</p>
+        </div>
+      </div>
+    </div>
+  );
+}
