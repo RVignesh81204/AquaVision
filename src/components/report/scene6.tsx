@@ -1,17 +1,20 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useInView } from 'react-intersection-observer';
+import { particleData } from '@/lib/particle-data';
 
-const AnimatedCounter = ({ target }: { target: number }) => {
+const AnimatedCounter = ({ target, duration = 2000 }: { target: number, duration?: number }) => {
   const [count, setCount] = useState(0);
 
   useEffect(() => {
     let start = 0;
     const end = target;
-    if (start === end) return;
+    if (start === end) {
+      setCount(end);
+      return;
+    };
 
-    const duration = 2000;
-    const incrementTime = (duration / end);
+    const incrementTime = Math.abs(Math.floor(duration / (end - start)));
     
     const timer = setInterval(() => {
       start += 1;
@@ -20,7 +23,7 @@ const AnimatedCounter = ({ target }: { target: number }) => {
     }, incrementTime);
 
     return () => clearInterval(timer);
-  }, [target]);
+  }, [target, duration]);
 
   return <p className="text-6xl font-bold mt-2">{count.toLocaleString()}</p>;
 };
@@ -28,6 +31,9 @@ const AnimatedCounter = ({ target }: { target: number }) => {
 
 export function Scene6() {
   const { ref, inView } = useInView({ threshold: 0.6, triggerOnce: true });
+  const totalParticles = particleData.length;
+  // Assuming a sample volume of 0.5mL for concentration calculation
+  const concentration = Math.round(totalParticles / 0.5);
 
   return (
     <div ref={ref} className="text-center max-w-4xl mx-auto">
@@ -38,11 +44,11 @@ export function Scene6() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full">
         <div className="bg-slate-50 p-6 rounded-xl shadow-md flex flex-col justify-center items-center card-shadow">
           <h3 className="text-lg font-semibold text-slate-500">Total Particle Count</h3>
-          <div className="text-blue-600">{inView && <AnimatedCounter target={1742} />}</div>
+          <div className="text-blue-600">{inView && <AnimatedCounter target={totalParticles} />}</div>
         </div>
         <div className="bg-slate-50 p-6 rounded-xl shadow-md flex flex-col justify-center items-center card-shadow">
           <h3 className="text-lg font-semibold text-slate-500">Concentration Value</h3>
-          <div className="text-green-600">{inView && <AnimatedCounter target={42} />}</div>
+          <div className="text-green-600">{inView && <AnimatedCounter target={concentration} />}</div>
           <p className="text-sm text-slate-500 mt-2">Particles/mL</p>
         </div>
       </div>

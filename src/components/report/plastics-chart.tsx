@@ -1,5 +1,5 @@
 'use client';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis, Tooltip } from 'recharts';
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
 import {
   ChartContainer,
   ChartTooltip,
@@ -44,13 +44,15 @@ export function PlasticsChart() {
           tickMargin={10}
           axisLine={false}
           width={120}
+          stroke="#888888" 
+          fontSize={12} 
         />
-        <XAxis dataKey="value" type="number" stroke="#888888" fontSize={12} />
+        <XAxis dataKey="value" type="number" stroke="#888888" fontSize={12} domain={[0, 100]} />
         <ChartTooltip
           cursor={false}
           content={<ChartTooltipContent 
             indicator="dot" 
-            formatter={(value, name) => (`${(value as number).toFixed(1)}%`)}
+            formatter={(value) => (`${(value as number).toFixed(1)}%`)}
             />}
         />
         <Bar dataKey="value" radius={4} />
