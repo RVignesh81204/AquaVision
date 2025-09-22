@@ -25,8 +25,10 @@ export default function Home() {
     ? Object.entries(plasticTypeCounts).sort((a, b) => b[1] - a[1])[0]
     : ['N/A', 0];
   
-  const mostCommonPlasticType = mostCommonPlasticEntry[0] as keyof typeof plasticTypes;
-  const plasticTypeDetails = plasticTypes[mostCommonPlasticType] || { name: 'N/A' };
+  const mostCommonPlasticType = mostCommonPlasticEntry[0];
+  const plasticTypeDetails = mostCommonPlasticType !== 'N/A' 
+    ? plasticTypes[mostCommonPlasticType as keyof typeof plasticTypes] 
+    : { name: 'N/A' };
 
 
   return (
