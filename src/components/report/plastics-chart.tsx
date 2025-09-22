@@ -2,8 +2,19 @@
 import { useEffect, useRef } from 'react';
 import { Chart } from 'chart.js/auto';
 
-export function PlasticsChart() {
+type PlasticsChartProps = {
+    data: {
+        'Polyethylene (PE)': number;
+        'Polypropylene (PP)': number;
+        'PET': number;
+        'Polystyrene (PS)': number;
+        'Other': number;
+    }
+};
+
+export function PlasticsChart({ data }: PlasticsChartProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const chartInstanceRef = useRef<Chart | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -11,20 +22,23 @@ export function PlasticsChart() {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const chartInstance = new Chart(ctx, {
+    if (chartInstanceRef.current) {
+        chartInstanceRef.current.destroy();
+    }
+    
+    const chartData = Object.values(data);
+    const chartLabels = Object.keys(data);
+    const total = chartData.reduce((a, b) => a + b, 0);
+    const percentages = chartData.map(count => total > 0 ? (count / total) * 100 : 0);
+
+    chartInstanceRef.current = new Chart(ctx, {
       type: 'bar',
       data: {
-        labels: [
-          'Polyethylene (PE)',
-          'Polypropylene (PP)',
-          'PET',
-          'Polystyrene (PS)',
-          'Other',
-        ],
+        labels: chartLabels,
         datasets: [
           {
             label: '% of identified polymers',
-            data: [45, 30, 15, 7, 3],
+            data: percentages,
             backgroundColor: [
               'rgba(59, 130, 246, 0.7)',
               'rgba(16, 185, 129, 0.7)',
@@ -54,7 +68,7 @@ export function PlasticsChart() {
           tooltip: {
             callbacks: {
               label: function (context) {
-                return `${context.dataset.label}: ${context.raw}%`;
+                return `${context.dataset.label}: ${context.raw.toFixed(1)}%`;
               },
             },
           },
@@ -66,15 +80,22 @@ export function PlasticsChart() {
               display: true,
               text: 'Percentage (%)',
             },
+            ticks: {
+                callback: function(value) {
+                    return value + '%'
+                }
+            }
           },
         },
       },
     });
 
     return () => {
-      chartInstance.destroy();
+      if (chartInstanceRef.current) {
+        chartInstanceRef.current.destroy();
+      }
     };
-  }, []);
+  }, [data]);
 
   return <canvas ref={canvasRef}></canvas>;
 }

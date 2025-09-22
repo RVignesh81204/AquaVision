@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { PlasticsChart } from '@/components/report/plastics-chart';
 import { analyzeSample } from '@/ai/flows/analyze-sample-flow';
 import type { AnalysisResult } from '@/ai/flows/analyze-sample-flow';
+import { particleData } from '@/lib/particle-data';
+import type { Particle } from '@/lib/particle-data';
 
 const sections = [
   { id: 'scene1', title: 'The Problem' },
@@ -21,6 +23,22 @@ export default function ReportPage() {
   const mainContentRef = useRef<HTMLDivElement>(null);
   const globeCanvasRef = useRef<HTMLCanvasElement>(null);
   const opticalScanCanvasRef = useRef<HTMLCanvasElement>(null);
+
+  const totalParticles = particleData.length;
+  
+  const polymerCounts = particleData.reduce((acc, particle) => {
+    acc[particle.type] = (acc[particle.type] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const chartData = {
+      'Polyethylene (PE)': polymerCounts['Polyethylene (PE)'] || 0,
+      'Polypropylene (PP)': polymerCounts['Polypropylene (PP)'] || 0,
+      'PET': polymerCounts['PET'] || 0,
+      'Polystyrene (PS)': polymerCounts['Polystyrene (PS)'] || 0,
+      'Other': polymerCounts['Other'] || 0,
+  };
+
 
   // Globe animation effect
   useEffect(() => {
@@ -192,8 +210,8 @@ export default function ReportPage() {
               const counter = document.getElementById('particleCounter');
               if (counter) {
                 let count = 0;
-                const target = 1742;
-                const increment = target / 100;
+                const target = totalParticles;
+                const increment = Math.max(1, target / 100);
                 const interval = setInterval(() => {
                   count += increment;
                   if (count >= target) {
@@ -216,7 +234,7 @@ export default function ReportPage() {
     return () => {
       sectionElements.forEach((section) => observer.unobserve(section));
     };
-  }, []);
+  }, [totalParticles]);
 
   const handleHealthAdvisory = async () => {
     setModalOpen(true);
@@ -348,7 +366,7 @@ export default function ReportPage() {
                 <p className="text-lg md:text-xl text-slate-600 mt-2 mb-12">The analysis results are instantly available on a user-friendly dashboard.</p>
                 <div className="grid md:grid-cols-2 gap-8 w-full">
                     <div className="bg-white p-6 rounded-xl shadow-md flex flex-col justify-center items-center card-shadow">
-                        <h3 className="text-lg font-semibold text-slate-500">Total Particle Count</h3>
+                        <h3 className="text-lg font-semibold text-slate-500">Total Particles Found</h3>
                         <p id="particleCounter" className="text-6xl font-bold text-blue-600 mt-2">0</p>
                     </div>
                      <div className="bg-white p-6 rounded-xl shadow-md flex flex-col justify-center items-center card-shadow">
@@ -362,7 +380,7 @@ export default function ReportPage() {
                     <div className="md:col-span-2 bg-white p-6 rounded-xl shadow-md card-shadow">
                         <h3 className="text-lg font-semibold text-slate-700 text-center mb-4">Polymer Type Breakdown</h3>
                         <div className="chart-container">
-                            {activeSection === 'scene5' && <PlasticsChart />}
+                            {activeSection === 'scene5' && <PlasticsChart data={chartData} />}
                         </div>
                     </div>
                 </div>
