@@ -114,6 +114,18 @@
     .nav-dot:hover {
         transform: scale(1.4);
     }
+    .image-filter-overlay {
+        @apply absolute inset-0 transition-colors duration-300;
+    }
+    .filter-red {
+        @apply bg-red-500/50 mix-blend-multiply;
+    }
+    .filter-green {
+        @apply bg-green-500/50 mix-blend-multiply;
+    }
+    .filter-blue {
+        @apply bg-blue-500/50 mix-blend-multiply;
+    }
 }
 
 @layer utilities {
