@@ -81,6 +81,9 @@
   body {
     @apply bg-background text-foreground;
   }
+  html {
+    @apply scroll-smooth;
+  }
 }
 
 @layer components {
@@ -92,9 +95,7 @@
     .scene3 { @apply bg-gradient-to-b from-slate-100 to-slate-200; }
     .scene4 { @apply bg-gradient-to-b from-white to-slate-200; }
     .scene5 { @apply bg-gradient-to-b from-slate-200 to-slate-300; }
-    .scene6 { @apply bg-gradient-to-b from-slate-200 to-slate-300; }
-    .scene7 { @apply bg-gradient-to-b from-slate-300 to-slate-400; }
-    .scene8 { @apply bg-gradient-to-b from-blue-500 to-blue-600 text-white; }
+    .scene6 { @apply bg-gradient-to-b from-blue-500 to-blue-600 text-white; }
 
     .card-shadow {
         @apply shadow-[0_10px_15px_-3px_rgba(0,0,0,0.1),0_4px_6px_-2px_rgba(0,0,0,0.05),0_0_10px_rgba(0,0,0,0.05)] transition-transform duration-200 ease-in-out;
@@ -114,23 +115,30 @@
     .nav-dot:hover {
         transform: scale(1.4);
     }
-    .image-filter-overlay {
-        @apply absolute inset-0 transition-colors duration-300;
-    }
-    .filter-red {
-        @apply bg-red-500/50 mix-blend-multiply;
-    }
-    .filter-green {
-        @apply bg-green-500/50 mix-blend-multiply;
-    }
-    .filter-blue {
-        @apply bg-blue-500/50 mix-blend-multiply;
-    }
 }
 
 @layer utilities {
     .scroll-snap-start {
         scroll-snap-align: start;
+    }
+    .scroll-container {
+        scroll-snap-type: y mandatory;
+        overflow-y: scroll;
+        height: 100vh;
+    }
+    .chart-container {
+        position: relative;
+        width: 100%;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+        height: 350px;
+        max-height: 400px;
+    }
+    @media (max-width: 768px) {
+        .chart-container {
+            height: 300px;
+        }
     }
     .modal-animate-enter {
         animation: modal-fade-in 0.3s forwards, modal-scale-in 0.3s forwards;

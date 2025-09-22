@@ -37,7 +37,7 @@ const AnalysisResultSchema = z.object({
   particleCount: z.number().describe('The total number of particles detected.'),
   concentration: z.number().describe('The calculated concentration in Particles/mL.'),
 });
-export type AnalysisResult = z-infer<typeof AnalysisResultSchema>;
+export type AnalysisResult = z.infer<typeof AnalysisResultSchema>;
 
 
 /**

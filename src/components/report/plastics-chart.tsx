@@ -1,62 +1,80 @@
 'use client';
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from 'recharts';
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-} from '@/components/ui/chart';
-import { particleData, plasticTypes } from '@/lib/particle-data';
-
-const plasticTypeCounts = particleData.reduce((acc, curr) => {
-    acc[curr.type] = (acc[curr.type] || 0) + 1;
-    return acc;
-  }, {} as Record<string, number>);
-
-const totalParticles = particleData.length;
-
-const chartData = Object.entries(plasticTypeCounts).map(([key, value]) => ({
-    polymer: plasticTypes[key as keyof typeof plasticTypes].name,
-    value: (value / totalParticles) * 100,
-    fill: plasticTypes[key as keyof typeof plasticTypes].color,
-}));
-
-
-const chartConfig = {
-  value: {
-    label: '% of identified polymers',
-  },
-};
+import { useEffect, useRef } from 'react';
+import { Chart } from 'chart.js/auto';
 
 export function PlasticsChart() {
-  return (
-    <ChartContainer config={chartConfig} className="min-h-[200px] w-full h-full">
-      <BarChart
-        accessibilityLayer
-        data={chartData}
-        layout="vertical"
-        margin={{ left: 20 }}
-      >
-        <CartesianGrid horizontal={false} />
-        <YAxis
-          dataKey="polymer"
-          type="category"
-          tickLine={false}
-          tickMargin={10}
-          axisLine={false}
-          width={120}
-          stroke="#888888" 
-          fontSize={12} 
-        />
-        <XAxis dataKey="value" type="number" stroke="#888888" fontSize={12} domain={[0, 100]} />
-        <ChartTooltip
-          cursor={false}
-          content={<ChartTooltipContent 
-            indicator="dot" 
-            formatter={(value) => (`${(value as number).toFixed(1)}%`)}
-            />}
-        />
-        <Bar dataKey="value" radius={4} />
-      </BarChart>
-    </ChartContainer>
-  );
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: [
+          'Polyethylene (PE)',
+          'Polypropylene (PP)',
+          'PET',
+          'Polystyrene (PS)',
+          'Other',
+        ],
+        datasets: [
+          {
+            label: '% of identified polymers',
+            data: [45, 30, 15, 7, 3],
+            backgroundColor: [
+              'rgba(59, 130, 246, 0.7)',
+              'rgba(16, 185, 129, 0.7)',
+              'rgba(249, 115, 22, 0.7)',
+              'rgba(239, 68, 68, 0.7)',
+              'rgba(107, 114, 128, 0.7)',
+            ],
+            borderColor: [
+              'rgba(59, 130, 246, 1)',
+              'rgba(16, 185, 129, 1)',
+              'rgba(249, 115, 22, 1)',
+              'rgba(239, 68, 68, 1)',
+              'rgba(107, 114, 128, 1)',
+            ],
+            borderWidth: 1,
+          },
+        ],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: {
+          legend: {
+            display: false,
+          },
+          tooltip: {
+            callbacks: {
+              label: function (context) {
+                return `${context.dataset.label}: ${context.raw}%`;
+              },
+            },
+          },
+        },
+        scales: {
+          x: {
+            beginAtZero: true,
+            title: {
+              display: true,
+              text: 'Percentage (%)',
+            },
+          },
+        },
+      },
+    });
+
+    return () => {
+      chartInstance.destroy();
+    };
+  }, []);
+
+  return <canvas ref={canvasRef}></canvas>;
 }
