@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { PlasticsChart } from '@/components/report/plastics-chart';
+import { analyzeSample } from '@/ai/flows/analyze-sample-flow';
+import type { AnalysisResult } from '@/ai/flows/analyze-sample-flow';
 
 const sections = [
   { id: 'scene1', title: 'The Problem' },
