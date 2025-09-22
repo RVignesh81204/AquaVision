@@ -1,32 +1,13 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import Image from 'next/image';
 import { Button } from '@/components/ui/button';
-import { Upload } from 'lucide-react';
 
 type FilterType = 'red' | 'green' | 'blue' | null;
 
 export function Scene4() {
-  const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [activeFilter, setActiveFilter] = useState<FilterType>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handleImageUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        setImageUrl(e.target?.result as string);
-        setActiveFilter(null);
-      };
-      reader.readAsDataURL(file);
-    }
-  };
-
-  const triggerFileUpload = () => {
-    fileInputRef.current?.click();
-  };
 
   const getFilterClass = () => {
     if (!activeFilter) return '';
@@ -39,48 +20,19 @@ export function Scene4() {
         Capturing Optical Signatures
       </h2>
       <p className="text-lg md:text-xl text-slate-600 mt-2 mb-8">
-        Upload an image of your sample, then use the light filters to see how particles react.
+        The sample is scanned under different light wavelengths to reveal particle characteristics. Use the buttons to see how particles react.
       </p>
 
       <div className="relative w-full max-w-lg mx-auto bg-slate-200 rounded-lg aspect-video mb-6 card-shadow overflow-hidden flex items-center justify-center">
-        {imageUrl ? (
-          <>
-            <Image
-              src={imageUrl}
-              alt="Uploaded sample"
-              layout="fill"
-              className="w-full h-full object-cover"
-            />
-            <div className={`image-filter-overlay ${getFilterClass()}`}></div>
-          </>
-        ) : (
-          <div className="text-slate-500">
-             <Image
-                src="/microplastic-scan.jpg"
-                alt="Optical scan of microplastics on a filter"
-                width={1024}
-                height={576}
-                className="w-full h-full object-cover opacity-50"
-                data-ai-hint="microscope particles"
-            />
-             <div className="absolute inset-0 flex flex-col items-center justify-center bg-black/30">
-                <p className="text-white mb-4">Upload an image to begin scanning</p>
-                <Button onClick={triggerFileUpload}>
-                    <Upload className="mr-2 h-4 w-4" />
-                    Upload Image
-                </Button>
-            </div>
-          </div>
-        )}
+        <Image
+            src="/microplastic-scan.jpg"
+            alt="Optical scan of microplastics on a filter"
+            layout="fill"
+            className="w-full h-full object-cover"
+            data-ai-hint="microscope particles"
+        />
+        <div className={`image-filter-overlay ${getFilterClass()}`}></div>
       </div>
-
-      <input
-        type="file"
-        ref={fileInputRef}
-        onChange={handleImageUpload}
-        accept="image/*"
-        className="hidden"
-      />
 
       <div className="flex justify-center gap-4">
         <Button
