@@ -4,10 +4,12 @@ import { useEffect, useRef } from 'react';
 
 export function Scene1() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const container = containerRef.current;
+    if (!canvas || !container) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
@@ -15,20 +17,22 @@ export function Scene1() {
     let animationFrameId: number;
 
     function resizeCanvas() {
-      if(!canvas) return;
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      particles = [];
-      for (let i = 0; i < 150; i++) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          vx: Math.random() * 0.4 - 0.2,
-          vy: Math.random() * 0.4 - 0.2,
-          radius: Math.random() * 1.5 + 0.5,
-          color: `rgba(${Math.random() > 0.3 ? '60, 120, 220' : '255, 100, 100'}, ${Math.random() * 0.7})`,
-        });
-      }
+        if(!canvas || !container || !ctx) return;
+        
+        canvas.width = container.clientWidth;
+        canvas.height = container.clientHeight;
+
+        particles = [];
+        for (let i = 0; i < 150; i++) {
+            particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            vx: Math.random() * 0.4 - 0.2,
+            vy: Math.random() * 0.4 - 0.2,
+            radius: Math.random() * 1.5 + 0.5,
+            color: `rgba(${Math.random() > 0.3 ? '60, 120, 220' : '255, 100, 100'}, ${Math.random() * 0.7})`,
+            });
+        }
     }
 
     function animate() {
@@ -61,7 +65,7 @@ export function Scene1() {
   }, []);
 
   return (
-    <div className="max-w-4xl mx-auto text-center">
+    <div ref={containerRef} className="relative w-full h-full max-w-4xl mx-auto text-center flex items-center justify-center">
       <canvas ref={canvasRef} className="absolute top-0 left-0 w-full h-full z-0 opacity-20" />
       <div className="relative z-10">
         <h1 className="text-4xl md:text-6xl font-bold text-slate-800 mb-4">
