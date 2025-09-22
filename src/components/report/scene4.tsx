@@ -1,22 +1,31 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { particleData } from '@/lib/particle-data';
 
 export function Scene4() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [particles, setParticles] = useState<any[]>([]);
 
-  const createParticles = (canvas: HTMLCanvasElement, count: number) => {
-    const p = [];
-    for (let i = 0; i < count; i++) {
-      p.push({
+  // Convert particle data to something visual
+  const createParticlesFromData = (canvas: HTMLCanvasElement) => {
+    const p = particleData.map(d => {
+      const radius = Math.log(d.size + 1) * 2; // Scale radius logarithmically
+      let baseColor = 'hsl(220, 15%, 70%)'; // Default for "Other"
+      switch(d.type) {
+        case 'PET': baseColor = 'hsl(30, 90%, 60%)'; break; // Orange
+        case 'Polyethylene (PE)': baseColor = 'hsl(210, 80%, 60%)'; break; // Blue
+        case 'Polypropylene (PP)': baseColor = 'hsl(150, 70%, 50%)'; break; // Green
+        case 'Polystyrene (PS)': baseColor = 'hsl(0, 80%, 60%)'; break; // Red
+      }
+      return {
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
-        radius: Math.random() * 2.5 + 1,
-        baseColor: `hsl(${Math.random() * 360}, 70%, 70%)`,
-        opacity: Math.random() * 0.5 + 0.2,
-      });
-    }
+        radius: Math.max(radius, 1.5), // Ensure a minimum size
+        baseColor: baseColor,
+        opacity: Math.random() * 0.5 + 0.4,
+      };
+    });
     return p;
   };
 
@@ -31,26 +40,31 @@ export function Scene4() {
 
     particles.forEach((p) => {
       context.beginPath();
-      let r = parseInt(p.baseColor.substring(4, p.baseColor.indexOf(',')));
-      let g = parseInt(p.baseColor.substring(p.baseColor.indexOf(',') + 1, p.baseColor.lastIndexOf(',')));
-      let b = parseInt(p.baseColor.substring(p.baseColor.lastIndexOf(',') + 1, p.baseColor.indexOf('%')));
       
+      let finalColor = p.baseColor;
+      let finalOpacity = p.opacity;
+
       if (lightColor === 'red') {
-        context.globalAlpha = p.opacity + 0.3;
-        context.fillStyle = `rgb(255, ${g / 4}, ${b / 4})`;
+          finalOpacity += 0.2;
+          // Particles that aren't red will appear darker
+          if (!p.baseColor.startsWith('hsl(0')) finalOpacity -= 0.5;
       } else if (lightColor === 'green') {
-        context.globalAlpha = p.opacity + 0.2;
-        context.fillStyle = `rgb(${r / 4}, 255, ${b / 4})`;
+          finalOpacity += 0.1;
+           if (!p.baseColor.startsWith('hsl(150')) finalOpacity -= 0.5;
       } else if (lightColor === 'blue') {
-        context.globalAlpha = p.opacity + 0.4;
-        context.fillStyle = `rgb(${r / 4}, ${g / 4}, 255)`;
+          finalOpacity += 0.3;
+           if (!p.baseColor.startsWith('hsl(210')) finalOpacity -= 0.5;
       } else if (lightColor === 'uv') {
-        context.globalAlpha = p.opacity + 0.5;
-        context.fillStyle = `rgb(200, 100, 255)`;
-      } else {
-        context.globalAlpha = p.opacity;
-        context.fillStyle = p.baseColor;
+          finalOpacity += 0.4;
+          // Simulate fluorescence for certain types
+          if (p.baseColor.startsWith('hsl(0') || p.baseColor.startsWith('hsl(30')) {
+             finalColor = 'hsl(260, 100%, 80%)';
+             finalOpacity += 0.5;
+          }
       }
+      
+      context.globalAlpha = Math.max(0, Math.min(1, finalOpacity));
+      context.fillStyle = finalColor;
 
       context.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
       context.fill();
@@ -66,7 +80,7 @@ export function Scene4() {
     const resizeObserver = new ResizeObserver(() => {
         canvas.width = parent.clientWidth;
         canvas.height = parent.clientHeight;
-        const newParticles = createParticles(canvas, 50);
+        const newParticles = createParticlesFromData(canvas);
         setParticles(newParticles);
     });
     

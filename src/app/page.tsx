@@ -1,21 +1,27 @@
-import { sensorData } from '@/lib/data';
+import { particleData, plasticTypes } from '@/lib/particle-data';
 import { Header } from '@/components/dashboard/header';
 import { MetricCard } from '@/components/dashboard/metric-card';
-import { MapDisplay } from '@/components/dashboard/map-display';
-import { ConcentrationChart } from '@/components/dashboard/concentration-chart';
-import { DataTable } from '@/components/dashboard/data-table';
+import { ParticleSizeChart } from '@/components/dashboard/particle-size-chart';
+import { ParticleDataTable } from '@/components/dashboard/particle-data-table';
 import { InfoSection } from '@/components/dashboard/info-section';
-import { Droplet, MapPin, BarChart3, Sigma } from 'lucide-react';
+import { Microscope, Sigma, Shapes, Filter } from 'lucide-react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 
 export default function Home() {
-  const totalSamples = sensorData.length;
-  const latestReading = sensorData[0];
-  const averageConcentration = sensorData.reduce((acc, curr) => acc + curr.concentration, 0) / totalSamples;
+  const totalParticles = particleData.length;
+  
+  const largestParticle = particleData.sort((a, b) => b.size - a.size)[0];
 
-  const highestRiskLocation = sensorData
-    .sort((a, b) => b.concentration - a.concentration)[0];
+  const plasticTypeCounts: Record<string, number> = particleData.reduce((acc, curr) => {
+    acc[curr.type] = (acc[curr.type] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+  const mostCommonPlastic = Object.entries(plasticTypeCounts).sort((a, b) => b[1] - a[1])[0];
+  
+  const plasticTypeDetails = plasticTypes[mostCommonPlastic[0] as keyof typeof plasticTypes] || { name: 'N/A' };
+
 
   return (
     <div className="flex min-h-screen w-full flex-col">
@@ -28,41 +34,40 @@ export default function Home() {
         </div>
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
           <MetricCard 
-            title="Latest Reading"
-            value={`${latestReading.concentration} P/m³`}
-            description={`From ${latestReading.location} on ${new Date(latestReading.date).toLocaleDateString()}`}
-            Icon={Droplet}
-          />
-          <MetricCard
-            title="Highest Risk Location"
-            value={highestRiskLocation.location}
-            description={`${highestRiskLocation.concentration} P/m³ (${highestRiskLocation.riskLevel} risk)`}
-            Icon={MapPin}
-          />
-          <MetricCard
-            title="Average Concentration"
-            value={`${averageConcentration.toFixed(2)} P/m³`}
-            description="Across all locations and samples"
-            Icon={BarChart3}
-          />
-          <MetricCard
-            title="Total Samples Taken"
-            value={totalSamples.toString()}
-            description="Continuous monitoring in progress"
+            title="Total Particles Found"
+            value={totalParticles.toString()}
+            description="In the latest water sample"
             Icon={Sigma}
           />
+          <MetricCard
+            title="Largest Particle"
+            value={`${largestParticle.size.toFixed(2)} µm`}
+            description={`Type: ${largestParticle.type}`}
+            Icon={Filter}
+          />
+          <MetricCard
+            title="Most Common Plastic"
+            value={plasticTypeDetails.name}
+            description={`${mostCommonPlastic[1]} of ${totalParticles} particles`}
+            Icon={Shapes}
+          />
+           <MetricCard
+            title="Analysis Method"
+            value="Optical & AI"
+            description="High-resolution particle analysis"
+            Icon={Microscope}
+          />
         </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <MapDisplay data={sensorData} />
-          <ConcentrationChart data={sensorData} />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-5">
+            <div className="lg:col-span-3">
+                <ParticleDataTable data={particleData} />
+            </div>
+            <div className="lg:col-span-2">
+                <ParticleSizeChart data={particleData} />
+            </div>
         </div>
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <DataTable data={sensorData} />
-          </div>
-          <div className="lg:col-span-1">
+         <div className="grid grid-cols-1 gap-6">
             <InfoSection />
-          </div>
         </div>
       </main>
     </div>

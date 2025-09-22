@@ -5,14 +5,21 @@ import {
   ChartTooltip,
   ChartTooltipContent,
 } from '@/components/ui/chart';
+import { particleData, plasticTypes } from '@/lib/particle-data';
 
-const chartData = [
-    { polymer: 'Polyethylene (PE)', value: 45, fill: 'rgba(59, 130, 246, 0.7)' },
-    { polymer: 'Polypropylene (PP)', value: 30, fill: 'rgba(16, 185, 129, 0.7)' },
-    { polymer: 'PET', value: 15, fill: 'rgba(249, 115, 22, 0.7)' },
-    { polymer: 'Polystyrene (PS)', value: 7, fill: 'rgba(239, 68, 68, 0.7)' },
-    { polymer: 'Other', value: 3, fill: 'rgba(107, 114, 128, 0.7)' },
-];
+const plasticTypeCounts = particleData.reduce((acc, curr) => {
+    acc[curr.type] = (acc[curr.type] || 0) + 1;
+    return acc;
+  }, {} as Record<string, number>);
+
+const totalParticles = particleData.length;
+
+const chartData = Object.entries(plasticTypeCounts).map(([key, value]) => ({
+    polymer: plasticTypes[key as keyof typeof plasticTypes].name,
+    value: (value / totalParticles) * 100,
+    fill: plasticTypes[key as keyof typeof plasticTypes].color,
+}));
+
 
 const chartConfig = {
   value: {
@@ -43,7 +50,7 @@ export function PlasticsChart() {
           cursor={false}
           content={<ChartTooltipContent 
             indicator="dot" 
-            formatter={(value, name) => (`${value}%`)}
+            formatter={(value, name) => (`${(value as number).toFixed(1)}%`)}
             />}
         />
         <Bar dataKey="value" radius={4} />
