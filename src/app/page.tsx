@@ -1,3 +1,4 @@
+
 import { particleData, plasticTypes } from '@/lib/particle-data';
 import { Header } from '@/components/dashboard/header';
 import { MetricCard } from '@/components/dashboard/metric-card';
@@ -13,14 +14,16 @@ export default function Home() {
   
   const largestParticle = particleData.length > 0 
     ? [...particleData].sort((a, b) => b.size - a.size)[0]
-    : { size: 0, type: 'N/A' };
+    : { id: 0, size: 0, type: 'Other' as const };
 
   const plasticTypeCounts: Record<string, number> = particleData.reduce((acc, curr) => {
     acc[curr.type] = (acc[curr.type] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);
 
-  const mostCommonPlasticEntry = Object.entries(plasticTypeCounts).sort((a, b) => b[1] - a[1])[0] || ['Other', 0];
+  const mostCommonPlasticEntry = Object.entries(plasticTypeCounts).length > 0
+    ? Object.entries(plasticTypeCounts).sort((a, b) => b[1] - a[1])[0]
+    : ['N/A', 0];
   
   const mostCommonPlasticType = mostCommonPlasticEntry[0] as keyof typeof plasticTypes;
   const plasticTypeDetails = plasticTypes[mostCommonPlasticType] || { name: 'N/A' };

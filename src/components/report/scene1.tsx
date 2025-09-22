@@ -1,3 +1,4 @@
+
 'use client';
 import { useEffect, useRef } from 'react';
 
@@ -11,8 +12,10 @@ export function Scene1() {
     if (!ctx) return;
 
     let particles: any[] = [];
+    let animationFrameId: number;
 
     function resizeCanvas() {
+      if(!canvas) return;
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
       particles = [];
@@ -29,7 +32,7 @@ export function Scene1() {
     }
 
     function animate() {
-      if(!ctx) return;
+      if(!ctx || !canvas) return;
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       particles.forEach((p) => {
         p.x += p.vx;
@@ -43,14 +46,18 @@ export function Scene1() {
         ctx.fillStyle = p.color;
         ctx.fill();
       });
-      requestAnimationFrame(animate);
+      animationFrameId = requestAnimationFrame(animate);
     }
 
     resizeCanvas();
     animate();
+    
     window.addEventListener('resize', resizeCanvas);
 
-    return () => window.removeEventListener('resize', resizeCanvas);
+    return () => {
+      window.removeEventListener('resize', resizeCanvas);
+      cancelAnimationFrame(animationFrameId);
+    }
   }, []);
 
   return (
