@@ -1,3 +1,4 @@
+'use client';
 
 import { particleData, plasticTypes } from '@/lib/particle-data';
 import { Header } from '@/components/dashboard/header';
